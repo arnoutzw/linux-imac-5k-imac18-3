@@ -78,7 +78,8 @@ static bool link_is_imac5k_secondary_source_dpcd_route(
 {
 	if (!dmi_match(DMI_SYS_VENDOR, "Apple Inc.") ||
 	    (!dmi_match(DMI_PRODUCT_NAME, "iMac19,1") &&
-	     !dmi_match(DMI_PRODUCT_NAME, "iMac18,3")))
+	     !dmi_match(DMI_PRODUCT_NAME, "iMac18,3") &&
+	     !dmi_match(DMI_PRODUCT_NAME, "iMac17,1")))
 		return false;
 
 	if (!link || link->connector_signal != SIGNAL_TYPE_DISPLAY_PORT)
@@ -88,11 +89,10 @@ static bool link_is_imac5k_secondary_source_dpcd_route(
 	    IMAC5K_WIN_SECONDARY_OBJECT_ID)
 		return false;
 
-	if (link->ddc_hw_inst != IMAC5K_WIN_SECONDARY_DDC_HW_INST)
-		return false;
-
 	if (!link->link_enc ||
-	    link->link_enc->transmitter != TRANSMITTER_UNIPHY_D)
+	    link->link_enc->transmitter !=
+		(dmi_match(DMI_PRODUCT_NAME, "iMac17,1") ?
+		 TRANSMITTER_UNIPHY_E : TRANSMITTER_UNIPHY_D))
 		return false;
 
 	return true;
@@ -123,9 +123,9 @@ static void imac5k_cap_rewake_primary(const struct dc_link *sec_link)
 		if (dal_graphics_object_id_to_uint(p->link_id) !=
 		    IMAC5K_WIN_PRIMARY_OBJECT_ID)
 			continue;
-		if (p->ddc_hw_inst != IMAC5K_WIN_PRIMARY_DDC_HW_INST)
-			continue;
-		if (p->link_enc->transmitter != TRANSMITTER_UNIPHY_C)
+		if (p->link_enc->transmitter !=
+		    (dmi_match(DMI_PRODUCT_NAME, "iMac17,1") ?
+		     TRANSMITTER_UNIPHY_F : TRANSMITTER_UNIPHY_C))
 			continue;
 
 		core_link_write_dpcd(p, IMAC5K_DPCD_PANEL_LATCH,
