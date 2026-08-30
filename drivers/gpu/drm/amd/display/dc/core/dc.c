@@ -1634,7 +1634,8 @@ static bool imac5k_dmi_match(void)
 {
 	return dmi_match(DMI_SYS_VENDOR, "Apple Inc.") &&
 	       (dmi_match(DMI_PRODUCT_NAME, "iMac19,1") ||
-		dmi_match(DMI_PRODUCT_NAME, "iMac18,3"));
+		dmi_match(DMI_PRODUCT_NAME, "iMac18,3") ||
+		dmi_match(DMI_PRODUCT_NAME, "iMac17,1"));
 }
 
 static unsigned int imac5k_stream_object_id(

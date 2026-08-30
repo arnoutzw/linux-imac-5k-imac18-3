@@ -117,7 +117,8 @@ static bool link_is_imac5k_machine(void)
 {
 	return dmi_match(DMI_SYS_VENDOR, "Apple Inc.") &&
 	       (dmi_match(DMI_PRODUCT_NAME, "iMac19,1") ||
-		dmi_match(DMI_PRODUCT_NAME, "iMac18,3"));
+		dmi_match(DMI_PRODUCT_NAME, "iMac18,3") ||
+		dmi_match(DMI_PRODUCT_NAME, "iMac17,1"));
 }
 
 static bool link_is_imac5k_primary_route(const struct dc_link *link)
@@ -132,11 +133,10 @@ static bool link_is_imac5k_primary_route(const struct dc_link *link)
 	    IMAC5K_WIN_PRIMARY_OBJECT_ID)
 		return false;
 
-	if (link->ddc_hw_inst != IMAC5K_WIN_PRIMARY_DDC_HW_INST)
-		return false;
-
 	if (!link->link_enc ||
-	    link->link_enc->transmitter != TRANSMITTER_UNIPHY_C)
+	    link->link_enc->transmitter !=
+		(dmi_match(DMI_PRODUCT_NAME, "iMac17,1") ?
+		 TRANSMITTER_UNIPHY_F : TRANSMITTER_UNIPHY_C))
 		return false;
 
 	return true;
@@ -154,11 +154,10 @@ static bool link_is_imac5k_secondary_route(const struct dc_link *link)
 	    IMAC5K_WIN_SECONDARY_OBJECT_ID)
 		return false;
 
-	if (link->ddc_hw_inst != IMAC5K_WIN_SECONDARY_DDC_HW_INST)
-		return false;
-
 	if (!link->link_enc ||
-	    link->link_enc->transmitter != TRANSMITTER_UNIPHY_D)
+	    link->link_enc->transmitter !=
+		(dmi_match(DMI_PRODUCT_NAME, "iMac17,1") ?
+		 TRANSMITTER_UNIPHY_E : TRANSMITTER_UNIPHY_D))
 		return false;
 
 	return true;
